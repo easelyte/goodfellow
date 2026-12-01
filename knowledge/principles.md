@@ -148,6 +148,8 @@ Hosting tiers, upload caps, body-size limits and storage quotas each have a cano
 - Large uploads: three steps (server issues a signed or session URL, client uploads direct to the destination, client confirms). Never proxy large payloads through your own function.
 - Document the constraint in the plan that introduces the feature so refactors do not regress to the naive approach.
 - Recurring writers against cap-bound external tiers need a volume estimate in review: `tick_rate x per_tick_payload x retention`. Above about 5% of the cap per retention period, redesign before merge.
+- GitHub CLI 2.45 has no `--slurp`, and `gh api --paginate` prints one JSON document per page back to back rather than a single JSON value. Decode the documents in sequence (for example repeated `raw_decode`), or check the installed version before relying on `--slurp`.
+- dotenv 16 trims JavaScript whitespace: BOM and NBSP count as whitespace, U+0085 does not. Python's default `str.strip()`/`split()` differ, so a Python reader of the same `.env` file must implement dotenv's whitespace and quoting rules to get the same values.
 
 **Anti-patterns:** bumping a config flag to "bypass" a platform limit; a serverless function as an upload proxy to blob storage; a frequent cron writer on an audit table with no sustained-volume math.
 
@@ -496,6 +498,7 @@ Retired 2026-11 (general practice current models follow unprompted; A/B 2026-11-
 **Rules:**
 - A rule that must bind in-flight sessions lives where every tool call passes (a PreToolUse hook, a tool-layer veto), not only in a document. A doc binds future sessions only.
 - Once a failure has recurred despite instructions, add a mechanism at the shared seam (a sentinel at the line every caller reads, a hook that vetoes the unsafe action) instead of a third "please remember" preamble.
+- Claude Code 2.1.326 accepts informational `additionalContext` output from both PreToolUse and PostToolUse hooks with no permission decision (verified in live sessions), so a hook can inject a reminder without allowing or blocking the call.
 
 ### P-087. A Baseline Measured in a Different Environment Is Not a Baseline
 <!-- cat: retired -->
@@ -511,6 +514,7 @@ Retired 2026-11 (general practice current models follow unprompted; A/B 2026-11-
 - Assert a protection functionally: trigger the guarded event and confirm it was blocked or recorded. Config shows a rule is listed, not that it works (a ruleset can sit loaded but inactive; a full disk suspends logging). Before declaring runtime readiness, verify the installed target, matcher coverage and exact command, plus a real denial probe through the active installation.
 - Assert each independent protection's own signal as well as the final verdict; a denial proves only that at least one check fired. Keep signal assertions even when another rule currently rejects the same inputs.
 - A guard is fail-closed only if its host also refuses after timeout or error. Exercise timeout and error paths through the real host runner, and revisit the execution budget when added validation makes the guard slower.
+- `/proc/<pid>/environ` holds the environment the process started with; variables the process sets on itself later do not reliably appear there. Use it as launch evidence, not as the process's current configuration.
 - When extending authorization, compare denial sets and keep all baseline denials, with a baseline usable without version history. Require adversarial and negative coverage inside every independently approved partition; aggregate coverage lets a partition pass vacuously.
 
 ### P-090. Assert a Protection Functionally, Not by Its Configuration

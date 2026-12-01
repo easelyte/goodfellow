@@ -22,6 +22,7 @@ afterwards at the commits that declared them, without Releases. See [RELEASING.m
 ### Changed
 
 - Refined the rules of P-002, P-006, P-008, P-017a, P-019, P-026, P-032, P-034, P-044, P-046, P-048, P-057, P-061, P-066, P-067, P-082, P-089, P-090, P-097 and P-098.
+- Added version-qualified stack facts to P-021 (GitHub CLI 2.45 pagination, dotenv 16 whitespace), P-086 (Claude Code 2.1.326 hook `additionalContext`) and P-089 (`/proc/<pid>/environ` shows the launch environment).
 
 ## [0.6.0] - 2026-10-16
 
